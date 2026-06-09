@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rick and Morty API - Swagger UI</title>
+  <link rel="stylesheet" type="text/css" href="./swagger-ui-dist/swagger-ui.css" />
+  <link rel="icon" type="image/png" href="./swagger-ui-dist/favicon-32x32.png" sizes="32x32" />
+  <link rel="icon" type="image/png" href="./swagger-ui-dist/favicon-16x16.png" sizes="16x16" />
+  <style>
+    html
+    {
+      box-sizing: border-box;
+      overflow: -moz-scrollbars-vertical;
+      overflow-y: scroll;
+    }
+    *,
+    *:before,
+    *:after
+    {
+      box-sizing: inherit;
+    }
+
+    body
+    {
+      margin:0;
+      background: #fafafa;
+    }
+  </style>
+</head>
+<body>
+<div id="swagger-ui"></div>
+
+<script src="./swagger-ui-dist/swagger-ui-bundle.js" charset="UTF-8"> </script>
+<script src="./swagger-ui-dist/swagger-ui-standalone-preset.js" charset="UTF-8"> </script>
+<script>
+  window.onload = function() {
+    // Begin Swagger UI call region
+    const ui = SwaggerUIBundle({
+      spec: {
+  "openapi": "3.0.0",
+  "info": {
+    "title": "API de Sistema de Reservas Deportivas",
+    "version": "1.0.0",
+    "description": "API REST para la gestión de reservas de pistas, salas y gimnasios."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080/api/v1",
+      "description": "Servidor local de desarrollo"
+    }
+  ],
+  "paths": {
+    "/reservas": {
+      "get": {
+        "summary": "Obtener todas las reservas",
+        "description": "Recupera una lista con todas las reservas del usuario autenticado.",
+        "responses": {
+          "200": {
+            "description": "Lista de reservas devuelta con éxito.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Reserva"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Crear una nueva reserva",
+        "description": "Permite al usuario crear una reserva para un recurso específico.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReservaInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Reserva creada con éxito.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reserva"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error de validación en los datos enviados.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reservas/{id}": {
+      "patch": {
+        "summary": "Modificar una reserva",
+        "description": "Permite actualizar datos parciales de una reserva existente.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true,
+            "description": "ID de la reserva a modificar."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReservaInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reserva actualizada correctamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reserva"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error de validación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Eliminar una reserva",
+        "description": "Cancela y elimina una reserva del sistema.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true,
+            "description": "ID de la reserva a eliminar."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Reserva eliminada con éxito."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Reserva": {
+        "type": "object",
+        "properties": {
+          "id_reserva_local": {
+            "type": "integer",
+            "description": "ID generado automáticamente por la base de datos.",
+            "example": 105
+          },
+          "id_recurso": {
+            "type": "integer",
+            "description": "ID de la pista o sala reservada.",
+            "example": 1
+          },
+          "recurso_nombre": {
+            "type": "string",
+            "description": "Nombre del recurso (obtenido mediante JOIN en el backend).",
+            "example": "Pista 1"
+          },
+          "id_usuario": {
+            "type": "integer",
+            "description": "ID del cliente que reserva.",
+            "example": 3
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-06-15"
+          },
+          "hora_inicio": {
+            "type": "string",
+            "example": "10:00"
+          },
+          "hora_fin": {
+            "type": "string",
+            "example": "12:00"
+          },
+          "numero_plazas": {
+            "type": "integer",
+            "example": 4
+          },
+          "motivo": {
+            "type": "string",
+            "example": "Partido amistoso"
+          },
+          "observaciones": {
+            "type": "string",
+            "example": "Necesitamos red nueva"
+          },
+          "coste": {
+            "type": "number",
+            "format": "float",
+            "description": "Precio calculado en el servidor.",
+            "example": 20
+          }
+        }
+      },
+      "ReservaInput": {
+        "type": "object",
+        "required": [
+          "id_recurso",
+          "fecha",
+          "hora_inicio",
+          "hora_fin",
+          "numero_plazas"
+        ],
+        "properties": {
+          "id_recurso": {
+            "type": "integer",
+            "example": 1
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-06-15"
+          },
+          "hora_inicio": {
+            "type": "string",
+            "example": "10:00"
+          },
+          "hora_fin": {
+            "type": "string",
+            "example": "12:00"
+          },
+          "numero_plazas": {
+            "type": "integer",
+            "example": 4
+          },
+          "motivo": {
+            "type": "string",
+            "example": "Partido amistoso"
+          },
+          "observaciones": {
+            "type": "string",
+            "example": "Necesitamos red nueva"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "Datos de entrada inválidos"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "campo": {
+                  "type": "string",
+                  "example": "hora_inicio"
+                },
+                "mensaje": {
+                  "type": "string",
+                  "example": "La hora de inicio debe ser anterior a la hora de fin."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}, // Path to your OpenAPI YAML file
+      dom_id: '#swagger-ui',
+      deepLinking: true,
+      presets: [
+        SwaggerUIBundle.presets.apis,
+        SwaggerUIStandalonePreset
+      ],
+      plugins: [
+        SwaggerUIBundle.plugins.DownloadUrl
+      ],
+      layout: "StandaloneLayout"
+    });
+    // End Swagger UI call region
+
+    window.ui = ui;
+  };
+</script>
+</body>
+</html>

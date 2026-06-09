@@ -1,0 +1,9 @@
+{
+  "error": "Datos de entrada inválidos",
+  "detalles": [
+    {
+      "campo": "hora_inicio",
+      "mensaje": "La hora de inicio debe ser anterior a la hora de fin."
+    }
+  ]
+}
